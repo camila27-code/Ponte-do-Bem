@@ -1,27 +1,54 @@
+
 package br.com.pontedobem.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.Map;
+import java.util.LinkedHashMap;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(EmailJaCadastradoException.class)
     public ResponseEntity<Map<String, String>> handleEmailJaCadastrado(
-        EmailJaCadastradoException exception
+            EmailJaCadastradoException exception
     ) {
-        
         Map<String, String> resposta = Map.of(
-            "status", "409",
-            "mensagem", exception.getMessage()
+                "status", "409",
+                "mensagem", exception.getMessage()
         );
 
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
                 .body(resposta);
     }
-}   
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, Object>> handleErroValidacao(
+            MethodArgumentNotValidException exception
+    ) {
+
+        Map<String, String> erros = new LinkedHashMap<>();
+
+        exception.getBindingResult()
+                .getFieldErrors()
+                .forEach(erro -> erros.putIfAbsent(
+                        erro.getField(),
+                        erro.getDefaultMessage()
+                ));
+
+        Map<String, Object> resposta = Map.of(
+                "status", 400,
+                "mensagem", "Erro de validação dos dados",
+                "erros", erros
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(resposta);
+    }
+}
