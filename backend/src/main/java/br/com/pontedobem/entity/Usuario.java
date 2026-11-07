@@ -64,7 +64,7 @@ public class Usuario {
         return this.perfil;
     }
 
-    public Boolean getAtivo(){
+    public boolean isAtivo(){
         return this.ativo;
     }
 
@@ -84,7 +84,7 @@ public class Usuario {
         this.perfil = perfil;
     }
 
-    public void setAtivo(Boolean ativo){
+    public void setAtivo(boolean ativo){
         this.ativo = ativo;
     }
 }
