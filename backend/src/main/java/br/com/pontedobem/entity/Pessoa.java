@@ -11,11 +11,18 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 import jakarta.persistence.PrePersist;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
 
 @Entity
 @Table(name = "psa_pessoa")
 @Inheritance(strategy = InheritanceType.JOINED)
 public abstract class Pessoa {
+
+    @OneToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = "uso_id", unique = true, nullable = true)
+    private Usuario usuario;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -40,14 +47,14 @@ public abstract class Pessoa {
     @Column(name = "psa_ativo", nullable = false)
     private boolean ativo = true;
 
-    protected Pessoa(){}
+    protected Pessoa() {
+    }
 
     protected Pessoa(
-        String nome,
-        String telefone,
-        String email,
-        String endereco   
-    ){
+            String nome,
+            String telefone,
+            String email,
+            String endereco) {
         this.nome = nome;
         this.telefone = telefone;
         this.email = email;
@@ -55,35 +62,39 @@ public abstract class Pessoa {
     }
 
     @PrePersist
-    protected void prePersist(){
+    protected void prePersist() {
         this.dataCadastro = LocalDateTime.now();
     }
 
-    public Long getId(){
+    public Usuario getUsuario() {
+    return this.usuario;
+    }
+    
+    public Long getId() {
         return this.id;
     }
 
-    public String getNome(){
+    public String getNome() {
         return this.nome;
     }
 
-    public String getTelefone(){
+    public String getTelefone() {
         return this.telefone;
     }
 
-    public String getEmail(){
+    public String getEmail() {
         return this.email;
     }
 
-    public String getEndereco(){
+    public String getEndereco() {
         return this.endereco;
     }
 
-    public LocalDateTime getDataCadastro(){
+    public LocalDateTime getDataCadastro() {
         return this.dataCadastro;
     }
 
-    public boolean isAtivo(){
+    public boolean isAtivo() {
         return this.ativo;
     }
 
@@ -106,4 +117,9 @@ public abstract class Pessoa {
     public void setAtivo(boolean ativo) {
         this.ativo = ativo;
     }
+
+    public void setUsuario(Usuario usuario) {
+        this.usuario = usuario;
+    }
+
 }
