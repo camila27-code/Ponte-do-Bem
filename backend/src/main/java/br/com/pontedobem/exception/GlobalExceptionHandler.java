@@ -2,6 +2,7 @@
 package br.com.pontedobem.exception;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -22,6 +23,33 @@ public class GlobalExceptionHandler {
                 "mensagem", exception.getMessage()
         );
 
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(resposta);
+    }
+
+    @ExceptionHandler(RecursoNaoEncontradoException.class)
+    public ResponseEntity<Map<String, String>> handleRecursoNaoEncontrado(
+            RecursoNaoEncontradoException exception
+    ){
+        Map<String, String> resposta = Map.of(
+                "status", "404",
+                "mensagem", exception.getMessage()
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(resposta);
+    }
+
+    @ExceptionHandler(NomeJaCadastradoException.class)
+    public ResponseEntity<Map<String, String>> handleNomeJaCadastrado(
+            NomeJaCadastradoException exception
+    ){
+        Map<String, String> resposta = Map.of(
+                "status", "409",
+                "mensagem", exception.getMessage()
+        );
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
                 .body(resposta);
