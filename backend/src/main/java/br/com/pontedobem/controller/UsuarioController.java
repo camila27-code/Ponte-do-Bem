@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 import br.com.pontedobem.dto.usuario.UsuarioCadastroDTO;
@@ -15,6 +16,10 @@ import br.com.pontedobem.service.UsuarioService;
 
 @RestController
 @RequestMapping("/api/usuarios")
+@Tag(
+        name="Usuario",
+        description = "Gerenciamento dos Usuarios"
+)
 public class UsuarioController {
 
     private final UsuarioService usuarioService;
