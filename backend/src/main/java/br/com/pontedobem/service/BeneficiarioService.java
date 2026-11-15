@@ -1,0 +1,130 @@
+package br.com.pontedobem.service;
+
+import br.com.pontedobem.dto.pessoa.beneficiario.BeneficiarioCadastroDTO;
+import br.com.pontedobem.dto.pessoa.beneficiario.BeneficiarioRespostaDTO;
+import br.com.pontedobem.entity.Beneficiario;
+import br.com.pontedobem.entity.TipoBeneficiario;
+import br.com.pontedobem.exception.EmailJaCadastradoException;
+import br.com.pontedobem.exception.RecursoNaoEncontradoException;
+import br.com.pontedobem.repository.BeneficiarioRepository;
+import br.com.pontedobem.repository.PessoaRepository;
+import br.com.pontedobem.repository.TipoBeneficiarioRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+public class BeneficiarioService {
+
+    private final BeneficiarioRepository beneficiarioRepository;
+    private final PessoaRepository pessoaRepository;
+    private final TipoBeneficiarioRepository tipoBeneficiarioRepository;
+
+    public BeneficiarioService(
+            BeneficiarioRepository beneficiarioRepository,
+            PessoaRepository pessoaRepository,
+            TipoBeneficiarioRepository tipoBeneficiarioRepository
+    ){
+        this.beneficiarioRepository = beneficiarioRepository;
+        this.pessoaRepository = pessoaRepository;
+        this.tipoBeneficiarioRepository = tipoBeneficiarioRepository;
+    }
+
+    public List<Beneficiario> listarTodos(){
+        return this.beneficiarioRepository.findByAtivoTrue();
+    }
+
+    public Beneficiario buscarPorId(Long id){
+        return this.beneficiarioRepository.findWithTipoBeneficiarioById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        "Beneficiario não encontrado. ID: " + id
+                ));
+    }
+
+    private TipoBeneficiario buscarTipoBeneficiario(Long id) {
+
+        TipoBeneficiario tipoBeneficiario = tipoBeneficiarioRepository
+                .findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        "Tipo de beneficiário não encontrado. ID: " + id
+                ));
+
+        if (!tipoBeneficiario.isAtivo()) {
+            throw new RecursoNaoEncontradoException(
+                    "O tipo de beneficiário informado está desativado."
+            );
+        }
+
+        return tipoBeneficiario;
+    }
+
+    public Beneficiario cadastrarBeneficiario(BeneficiarioCadastroDTO dto){
+
+        if(this.pessoaRepository.existsByEmail(dto.getEmail())){
+            throw new EmailJaCadastradoException(
+                    "Não foi possível concluir o cadastro com os dados informados."
+            );
+        }
+
+        TipoBeneficiario tipoBeneficiario = this.tipoBeneficiarioRepository
+                .findById(dto.getTipoBeneficiarioId())
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        "Tipo de beneficiario não encontra. ID: "
+                                + dto.getTipoBeneficiarioId()
+                ));
+
+        if(!tipoBeneficiario.isAtivo()){
+            throw new RecursoNaoEncontradoException(
+                    "O tipo de beneficiario informado esta desativado."
+            );
+        }
+
+        Beneficiario beneficiario = new Beneficiario(
+                dto.getNome(),
+                dto.getTelefone(),
+                dto.getEmail(),
+                dto.getEndereco(),
+                tipoBeneficiario
+        );
+
+        return this.beneficiarioRepository.save(beneficiario);
+    }
+
+    @Transactional
+    public BeneficiarioRespostaDTO atualizarBeneficiario(
+            Long id,
+            BeneficiarioCadastroDTO dto
+    ) {
+
+        Beneficiario beneficiario = buscarPorId(id);
+
+        if (this.pessoaRepository.existsByEmailAndIdNot(dto.getEmail(), id)) {
+            throw new EmailJaCadastradoException(
+                    "Não foi possível concluir o cadastro com os dados informados."
+            );
+        }
+
+        TipoBeneficiario tipoBeneficiario =
+                buscarTipoBeneficiario(dto.getTipoBeneficiarioId());
+
+        beneficiario.setNome(dto.getNome());
+        beneficiario.setTelefone(dto.getTelefone());
+        beneficiario.setEmail(dto.getEmail());
+        beneficiario.setEndereco(dto.getEndereco());
+        beneficiario.setTipoBeneficiario(tipoBeneficiario);
+
+        Beneficiario beneficiarioSalvo =
+                beneficiarioRepository.save(beneficiario);
+
+        return new BeneficiarioRespostaDTO(beneficiarioSalvo);
+    }
+
+    public void desativarBeneficiario(Long id){
+        Beneficiario beneficiario = buscarPorId(id);
+
+        beneficiario.setAtivo(false);
+
+        beneficiarioRepository.save(beneficiario);
+    }
+}
