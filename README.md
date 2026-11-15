@@ -45,7 +45,17 @@ MYSQL_ROOT_PASSWORD=uma-senha-segura
 MYSQL_DATABASE=ponte_do_bem
 MYSQL_USER=ponte_user
 MYSQL_PASSWORD=uma-senha-segura
+JWT_SECRET=<chave-base64-gerada>
 ```
+
+Gere uma chave JWT compatível com o tamanho mínimo exigido pela API:
+
+```bash
+openssl rand -base64 32
+```
+
+Copie o resultado para `JWT_SECRET` no `.env`. A chave deve ser mantida
+privada e consistente entre reinicializações da API.
 
 O arquivo `.env` não deve ser commitado, pois pode conter credenciais.
 
@@ -139,6 +149,10 @@ set +a
 cd backend
 ./mvnw spring-boot:run
 ```
+
+Ao executar a API diretamente no computador, o endereço padrão do banco é
+`localhost:3306`. No Docker Compose, o serviço configura o endereço interno
+`database:3306` automaticamente.
 
 No Windows, use:
 
