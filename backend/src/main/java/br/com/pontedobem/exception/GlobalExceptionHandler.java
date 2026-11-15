@@ -2,8 +2,8 @@
 package br.com.pontedobem.exception;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -13,6 +13,20 @@ import java.util.LinkedHashMap;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<Map<String, Object>> handleFalhaAutenticacao(
+            AuthenticationException exception
+    ) {
+        Map<String, Object> resposta = Map.of(
+                "status", HttpStatus.UNAUTHORIZED.value(),
+                "mensagem", "Email ou senha inválidos."
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
+                .body(resposta);
+    }
 
     @ExceptionHandler(EmailJaCadastradoException.class)
     public ResponseEntity<Map<String, String>> handleEmailJaCadastrado(
