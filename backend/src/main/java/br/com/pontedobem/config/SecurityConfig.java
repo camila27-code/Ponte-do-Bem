@@ -46,6 +46,16 @@ public class SecurityConfig {
                                 "/api/usuarios",
                                 "/api/auth/login")
                         .permitAll()
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/tipos-beneficiarios/**")
+                        .authenticated()
+                        .requestMatchers("/api/tipos-beneficiarios/**")
+                        .hasRole("ADMIN")
+                        .requestMatchers("/api/beneficiarios/**")
+                        .hasAnyRole("ADMIN", "BENEFICIARIO")
+                        .requestMatchers("/api/doadores/**")
+                        .hasAnyRole("ADMIN", "DOADOR")
                         .anyRequest().authenticated())
 
                 .csrf(csrf -> csrf.disable())
