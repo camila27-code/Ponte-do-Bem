@@ -4,7 +4,6 @@ import br.com.pontedobem.dto.pessoa.beneficiario.tipoBeneficiario.TipoBeneficiar
 import br.com.pontedobem.dto.pessoa.beneficiario.tipoBeneficiario.TipoBeneficiarioRespostaDTO;
 import br.com.pontedobem.entity.TipoBeneficiario;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.apache.catalina.connector.Response;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
