@@ -18,6 +18,8 @@ interface AppShellProps {
   availableDonationCount: number;
   isMobileMenuOpen: boolean;
   notice: string;
+  user: { email: string; perfil: string };
+  onLogout: () => void;
   onNavigate: (page: Page) => void;
   onMobileMenuChange: (isOpen: boolean) => void;
   onAddDonation: () => void;
@@ -29,6 +31,8 @@ export function AppShell({
   availableDonationCount,
   isMobileMenuOpen,
   notice,
+  user,
+  onLogout,
   onNavigate,
   onMobileMenuChange,
   onAddDonation,
@@ -111,10 +115,10 @@ export function AppShell({
               CM
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[12px] font-semibold">Camila Lima</p>
-              <p className="text-[10px] text-[#92968e]">Administradora</p>
+              <p className="truncate text-[12px] font-semibold">{user.email}</p>
+              <p className="text-[10px] text-[#92968e]">{user.perfil}</p>
             </div>
-            <button aria-label="Sair" className="text-[#92968e] hover:text-[#40463e]">
+            <button onClick={onLogout} aria-label="Sair" className="text-[#92968e] hover:text-[#40463e]">
               <LogOut size={16} />
             </button>
           </div>
