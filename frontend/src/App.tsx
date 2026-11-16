@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from "react";
+import { AuthPage } from "./components/AuthPage";
 import { AppShell } from "./components/AppShell";
 import { Dashboard } from "./components/Dashboard";
 import { DonationModal } from "./components/DonationModal";
@@ -7,8 +8,10 @@ import { HomePage } from "./components/HomePage";
 import { PeoplePage } from "./components/PeoplePage";
 import { initialDonations } from "./data";
 import type { Category, CategoryFilter, Donation, Page } from "./types";
+import { clearToken, getToken, userFromToken } from "./services/api";
 
 function App() {
+  const [session, setSession] = useState(() => { const token = getToken(); return token ? userFromToken(token) : null; });
   const [page, setPage] = useState<Page>("Início");
   const [donations, setDonations] = useState(initialDonations);
   const [search, setSearch] = useState("");
@@ -28,6 +31,8 @@ function App() {
       return matchesSearch && matchesCategory;
     });
   }, [categoryFilter, donations, search]);
+
+  if (!session) return <AuthPage onAuthenticated={() => { const token = getToken(); setSession(token ? userFromToken(token) : null); }} />;
 
   function addDonation(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -67,6 +72,8 @@ function App() {
       availableDonationCount={donations.filter((item) => item.status === "Disponível").length}
       isMobileMenuOpen={isMobileMenuOpen}
       notice={notice}
+      user={session}
+      onLogout={() => { clearToken(); setSession(null); }}
       onNavigate={navigate}
       onMobileMenuChange={setIsMobileMenuOpen}
       onAddDonation={() => setIsModalOpen(true)}
@@ -89,6 +96,7 @@ function App() {
         />
       )}
       {page === "Beneficiários" && <PeoplePage type="beneficiaries" />}
+      {page === "Tipos de beneficiário" && <PeoplePage type="types" />}
       {page === "Doadores" && <PeoplePage type="donors" />}
       {isModalOpen && (
         <DonationModal
