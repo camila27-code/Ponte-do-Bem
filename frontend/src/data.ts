@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   Package,
   Users,
+  Tags,
 } from "lucide-react";
 
 export const initialDonations: Donation[] = [
@@ -34,5 +35,6 @@ export const navigation: { label: Page; icon: typeof LayoutDashboard }[] = [
   { label: "Visão geral", icon: LayoutDashboard },
   { label: "Doações", icon: Package },
   { label: "Beneficiários", icon: Users },
+  { label: "Tipos de beneficiário", icon: Tags },
   { label: "Doadores", icon: HeartHandshake },
 ];
