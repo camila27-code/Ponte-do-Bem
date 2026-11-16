@@ -29,6 +29,7 @@ export function DonationPage({
           {donations.filter((item) => item.status === "Disponível").length} disponíveis
         </div>
       </div>
+      <p className="mb-4 rounded-xl border border-[#eee8d8] bg-[#fbf8ef] px-4 py-3 text-xs text-[#8d7955]">Doações e indicadores ainda usam dados demonstrativos. O backend não possui endpoints de doações.</p>
       <div className="rounded-2xl border border-[#e9ebe5] bg-white">
         <div className="flex flex-col gap-3 border-b border-[#eff0ec] p-4 sm:flex-row sm:items-center">
           <label className="relative flex-1 sm:max-w-[340px]">
