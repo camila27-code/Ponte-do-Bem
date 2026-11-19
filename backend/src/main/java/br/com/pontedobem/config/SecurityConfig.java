@@ -50,11 +50,13 @@ public class SecurityConfig {
                                 HttpMethod.GET,
                                 "/api/tipos-beneficiarios/**")
                         .authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/tipos-beneficiarios")
+                        .hasAnyRole("ADMIN", "BENEFICIARIO")
                         .requestMatchers("/api/tipos-beneficiarios/**")
                         .hasRole("ADMIN")
                         .requestMatchers("/api/beneficiarios/**")
                         .hasAnyRole("ADMIN", "BENEFICIARIO")
-                        .requestMatchers("/api/doadores/**")
+                        .requestMatchers("/api/doador/**")
                         .hasAnyRole("ADMIN", "DOADOR")
                         .anyRequest().authenticated())
 
