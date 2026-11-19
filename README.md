@@ -112,8 +112,8 @@ docker compose down -v
 
 ## Executar o frontend localmente
 
-O frontend atualmente utiliza dados de demonstração em memória e ainda não
-está conectado aos endpoints da API. Para executar com o servidor de
+O frontend consulta a API pelo proxy `/api`. Inicie a API e o banco antes de
+usar login e os cadastros integrados. Para executar com o servidor de
 desenvolvimento do Vite:
 
 ```bash
@@ -190,15 +190,12 @@ cd backend
 
 ## Funcionalidades do frontend
 
-- Dashboard com resumo das doações.
-- Cadastro de doações em formulário.
-- Busca e filtro por categoria.
-- Listagem de doadores e beneficiários.
-- Interface responsiva para desktop e dispositivos móveis.
-
-Os dados do painel são demonstrativos nesta versão. A persistência e a
-integração completa entre o frontend e a API serão implementadas em uma etapa
-posterior.
+- Login e criação de conta pela API, com sessão JWT.
+- CRUD de beneficiários, doadores e tipos de beneficiário conforme os
+  endpoints disponíveis no backend. A remoção usa a desativação lógica da API.
+- Telas de itens, solicitações e doações efetivadas com os campos previstos,
+  aguardando a implementação dos endpoints desses recursos no backend.
+- Interface responsiva. As telas não exibem cadastros fictícios.
 
 ## Equipe
 
