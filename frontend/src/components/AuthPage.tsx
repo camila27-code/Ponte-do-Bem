@@ -9,12 +9,24 @@ export function AuthPage({ onAuthenticated }: { onAuthenticated: () => void }) {
   const [busy, setBusy] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setError(""); setMessage(""); setBusy(true);
+    event.preventDefault(); setError(""); setMessage("");
     const data = new FormData(event.currentTarget);
     try {
       const nome = String(data.get("nome") ?? "").trim();
       const email = String(data.get("email") ?? "").trim();
       const senha = String(data.get("senha") ?? "");
+      if (mode === "register") {
+        if (!nome) { setError("Informe seu nome."); return; }
+        if (nome.length > 150) { setError("O nome deve ter no máximo 150 caracteres."); return; }
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError("Informe um e-mail válido."); return; }
+        if (email.length > 150) { setError("O e-mail deve ter no máximo 150 caracteres."); return; }
+        if (!senha.trim()) { setError("Informe sua senha."); return; }
+        if (senha.length < 8) { setError("A senha deve ter no mínimo 8 caracteres."); return; }
+      } else {
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError("Informe um e-mail válido."); return; }
+        if (!senha.trim()) { setError("Informe sua senha."); return; }
+      }
+      setBusy(true);
       if (mode === "register") {
         await authApi.register(nome, email, senha);
         setMessage("Conta criada. Entre com seu e-mail e senha."); setMode("login");
