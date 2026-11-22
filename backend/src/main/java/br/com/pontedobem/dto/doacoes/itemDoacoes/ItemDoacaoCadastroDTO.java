@@ -5,6 +5,7 @@ import br.com.pontedobem.enums.EstadoConservacao;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 public class ItemDoacaoCadastroDTO {
@@ -26,12 +27,18 @@ public class ItemDoacaoCadastroDTO {
     @NotNull(message = "Selecionar o estado de conservação é obrigatorio")
     private EstadoConservacao estadoConservacao;
 
+    @NotNull(message = "Doador é obrigatório")
+    @Positive(message = "Informe um ID de doador válido")
     private Long doadorId;
 
     public ItemDoacaoCadastroDTO(){}
 
     public String getNome() {
         return nome;
+    }
+
+    public String getDescricao() {
+        return descricao;
     }
 
     public CategoriaItem getCategoriaItem() {
@@ -52,6 +59,10 @@ public class ItemDoacaoCadastroDTO {
 
     public void setNome(String nome) {
         this.nome = nome;
+    }
+
+    public void setDescricao(String descricao) {
+        this.descricao = descricao;
     }
 
     public void setCategoriaItem(CategoriaItem categoriaItem) {
