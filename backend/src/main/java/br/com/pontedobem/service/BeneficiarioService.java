@@ -36,10 +36,18 @@ public class BeneficiarioService {
     }
 
     public Beneficiario buscarPorId(Long id){
-        return this.beneficiarioRepository.findWithTipoBeneficiarioById(id)
+        Beneficiario beneficiario = this.beneficiarioRepository.findWithTipoBeneficiarioById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException(
                         "Beneficiario não encontrado. ID: " + id
                 ));
+
+        if (!beneficiario.isAtivo()) {
+            throw new RecursoNaoEncontradoException(
+                    "Beneficiário desativado. ID: " + id
+            );
+        }
+
+        return beneficiario;
     }
 
     private TipoBeneficiario buscarTipoBeneficiario(Long id) {
