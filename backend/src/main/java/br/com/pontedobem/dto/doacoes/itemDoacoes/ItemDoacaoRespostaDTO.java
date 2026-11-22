@@ -1,5 +1,6 @@
 package br.com.pontedobem.dto.doacoes.itemDoacoes;
 
+import br.com.pontedobem.entity.ItemDoacao;
 import br.com.pontedobem.enums.CategoriaItem;
 import br.com.pontedobem.enums.EstadoConservacao;
 import br.com.pontedobem.enums.StatusItemDoacao;
@@ -21,29 +22,19 @@ public class ItemDoacaoRespostaDTO {
     private String doadorNome;
 
     public ItemDoacaoRespostaDTO(
-            Long id,
-            String nome,
-            CategoriaItem categoriaItem,
-            String descricao,
-            Integer quantidade,
-            EstadoConservacao estadoConservacao,
-            LocalDateTime dataCadastro,
-            StatusItemDoacao statusItemDoacao,
-            boolean ativo,
-            Long doadorId,
-            String doadorNome
+            ItemDoacao itemDoacao
     ) {
-        this.id = id;
-        this.nome = nome;
-        this.categoriaItem = categoriaItem;
-        this.descricao = descricao;
-        this.quantidade = quantidade;
-        this.estadoConservacao = estadoConservacao;
-        this.dataCadastro = dataCadastro;
-        this.statusItemDoacao = statusItemDoacao;
-        this.ativo = ativo;
-        this.doadorId = doadorId;
-        this.doadorNome = doadorNome;
+        this.id = itemDoacao.getId();
+        this.nome = itemDoacao.getNome();
+        this.categoriaItem = itemDoacao.getCategoriaItem();
+        this.descricao = itemDoacao.getDescricao();
+        this.quantidade = itemDoacao.getQuantidade();
+        this.estadoConservacao = itemDoacao.getEstadoConservacao();
+        this.dataCadastro = itemDoacao.getDataCadastro();
+        this.statusItemDoacao = itemDoacao.getStatus();
+        this.ativo = itemDoacao.isAtivo();
+        this.doadorId = itemDoacao.getDoador().getId();
+        this.doadorNome = itemDoacao.getDoador().getNome();
     }
 
     public Long getId() {
