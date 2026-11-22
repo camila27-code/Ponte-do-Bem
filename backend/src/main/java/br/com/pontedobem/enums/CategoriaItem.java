@@ -1,0 +1,12 @@
+package br.com.pontedobem.enums;
+
+public enum CategoriaItem {
+    ALIMENTOS,
+    ROUPAS_E_CALCADOS,
+    HIGIENE_PESSOAL,
+    MATERIAIS_DE_LIMPEZA,
+    MOVEIS_E_ELETRODOMESTICOS,
+    BRINQUEDOS,
+    LIVROS_MATERIAIS_ESCOLARES,
+    RACAO_ITENS_PARA_ANIMAIS
+}
