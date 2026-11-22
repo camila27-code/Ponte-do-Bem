@@ -27,10 +27,18 @@ public class DoadorService {
     }
 
     public Doador buscarPorId(Long id){
-        return this.doadorRepository.findById(id)
+        Doador doador = this.doadorRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException(
                         "Doador não encontrado. ID: " + id
-        ));
+                ));
+
+        if (!doador.isAtivo()) {
+            throw new RecursoNaoEncontradoException(
+                    "Doador desativado. ID: " + id
+            );
+        }
+
+        return doador;
     }
 
     public Doador cadastrarDoador(DoadorCadastroDTO dto){
@@ -72,4 +80,3 @@ public class DoadorService {
     }
 
 }
-
