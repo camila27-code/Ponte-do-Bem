@@ -2,7 +2,6 @@ import { ClipboardList, HandHeart, Package } from "lucide-react";
 import type { Page } from "../types";
 
 const modules: Partial<Record<Page, { title: string; summary: string; fields: string[] }>> = {
-  Itens: { title: "Itens de doação", summary: "Os endpoints de ItemDoacao ainda não existem no backend. Os campos planejados são:", fields: ["ID", "Nome do item", "Categoria", "Descrição", "Quantidade", "Estado de conservação", "Data de cadastro", "Status"] },
   Solicitações: { title: "Solicitações", summary: "Os endpoints de Solicitação ainda não existem no backend. Os campos planejados são:", fields: ["ID", "Beneficiário", "Item", "Quantidade solicitada", "Justificativa", "Status"] },
   "Doações efetivadas": { title: "Doações efetivadas", summary: "Os endpoints de DoacaoEfetivada ainda não existem no backend. Os campos planejados são:", fields: ["ID", "Item", "Doador", "Beneficiário", "Data", "Observações"] },
 };
