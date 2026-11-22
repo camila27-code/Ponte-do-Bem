@@ -55,7 +55,7 @@ public class ItemDoacao {
     @Column(name = "ido_status", nullable = false)
     private StatusItemDoacao status = StatusItemDoacao.DISPONIVEL;
 
-    @Column(name = "ido _ativo", nullable = false)
+    @Column(name = "ido_ativo", nullable = false)
     private boolean ativo = true;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -83,6 +83,9 @@ public class ItemDoacao {
     @PrePersist
     protected void prePersist(){
         this.dataCadastro = LocalDateTime.now();
+        if (this.status == null) {
+            this.status = StatusItemDoacao.DISPONIVEL;
+        }
     }
 
     public Long getId() {
@@ -151,5 +154,9 @@ public class ItemDoacao {
 
     public void setAtivo(boolean ativo){
         this.ativo = ativo;
+    }
+
+    public void setStatus(StatusItemDoacao status) {
+        this.status = status;
     }
 }
