@@ -1,0 +1,84 @@
+package br.com.pontedobem.controller;
+
+import br.com.pontedobem.dto.doacoes.itemDoacoes.ItemDoacaoCadastroDTO;
+import br.com.pontedobem.dto.doacoes.itemDoacoes.ItemDoacaoRespostaDTO;
+import br.com.pontedobem.entity.ItemDoacao;
+import br.com.pontedobem.service.ItemDoacaoService;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/itens-doacao")
+@Tag(
+        name = "Itens de Doação",
+        description = "Gerenciamento dos itens de doação"
+)
+public class ItemDoacaoController {
+
+    private final ItemDoacaoService itemDoacaoService;
+
+    public ItemDoacaoController(ItemDoacaoService itemDoacaoService) {
+        this.itemDoacaoService = itemDoacaoService;
+    }
+
+    @PostMapping
+    public ResponseEntity<ItemDoacaoRespostaDTO> cadastrarItemDoacao(
+            @Valid @RequestBody ItemDoacaoCadastroDTO dto
+    ) {
+        ItemDoacao itemDoacao = itemDoacaoService.cadastrarItemDoacao(dto);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(new ItemDoacaoRespostaDTO(itemDoacao));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<ItemDoacaoRespostaDTO>> listarDisponiveis() {
+        List<ItemDoacaoRespostaDTO> resposta =
+                itemDoacaoService.listarDisponiveis()
+                        .stream()
+                        .map(ItemDoacaoRespostaDTO::new)
+                        .toList();
+
+        return ResponseEntity.ok(resposta);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ItemDoacaoRespostaDTO> buscarPorId(
+            @PathVariable Long id
+    ) {
+        ItemDoacao itemDoacao = itemDoacaoService.buscarPorId(id);
+        return ResponseEntity.ok(new ItemDoacaoRespostaDTO(itemDoacao));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ItemDoacaoRespostaDTO> atualizarItemDoacao(
+            @PathVariable Long id,
+            @Valid @RequestBody ItemDoacaoCadastroDTO dto
+    ) {
+        ItemDoacao itemDoacao =
+                itemDoacaoService.atualizarItemDoacao(id, dto);
+
+        return ResponseEntity.ok(new ItemDoacaoRespostaDTO(itemDoacao));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> desativarItemDoacao(
+            @PathVariable Long id
+    ) {
+        itemDoacaoService.desativarItemDoacao(id);
+        return ResponseEntity.noContent().build();
+    }
+}
