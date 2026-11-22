@@ -26,10 +26,18 @@ public class TipoBeneficiarioService {
     }
 
     public TipoBeneficiario buscarPorId(Long id){
-        return tipoBeneficiarioRepository.findById(id)
+        TipoBeneficiario tipoBeneficiario = tipoBeneficiarioRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException(
                         "Tipo de beneficiario não encontrado. ID: " + id
                 ));
+
+        if (!tipoBeneficiario.isAtivo()) {
+            throw new RecursoNaoEncontradoException(
+                    "Tipo de beneficiario desativado. ID: " + id
+            );
+        }
+
+        return tipoBeneficiario;
     }
 
     public TipoBeneficiario cadastrarTipoBeneficiario(TipoBeneficiarioCadastroDTO dto){
