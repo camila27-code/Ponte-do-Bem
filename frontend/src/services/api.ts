@@ -26,6 +26,8 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
       403: "Seu perfil não tem permissão para esta ação.",
       404: "O recurso solicitado não foi encontrado.",
       409: "Já existe um cadastro com esses dados.",
+      502: "O servidor está temporariamente indisponível. Tente novamente em instantes.",
+      503: "O serviço está temporariamente indisponível. Tente novamente em instantes.",
     };
     const error = new Error(validation || payload?.mensagem || payload?.message || statusMessage[response.status] || `Falha na API (HTTP ${response.status}).`) as ApiError;
     error.status = response.status;
@@ -42,18 +44,20 @@ export interface BeneficiaryType { id: number; nome: string; descricao: string; 
 export type BeneficiaryPayload = Pick<Beneficiary, "nome" | "telefone" | "email" | "endereco" | "tipoBeneficiarioId">;
 export type DonorPayload = Pick<Donor, "nome" | "telefone" | "email" | "endereco">;
 
-// Domain contracts planned for the next backend resources. No endpoints are
-// exposed until the backend defines their request and response contracts.
 export interface ItemDoacao {
   id: number;
   nome: string;
-  categoria: string;
+  categoriaItem: "ALIMENTOS" | "ROUPAS_E_CALCADOS" | "HIGIENE_PESSOAL" | "MATERIAIS_DE_LIMPEZA" | "MOVEIS_E_ELETRODOMESTICOS" | "BRINQUEDOS" | "LIVROS_MATERIAIS_ESCOLARES" | "RACAO_ITENS_PARA_ANIMAIS";
   descricao: string;
   quantidade: number;
-  estadoConservacao: string;
+  estadoConservacao: "NOVO" | "SEMINOVO" | "USADO_BOM_ESTADO" | "USADO_ESTADO_REGULAR";
   dataCadastro: string;
-  status: string;
+  statusItemDoacao: "DISPONIVEL" | "RESERVADO" | "INATIVO";
+  ativo: boolean;
+  doadorId: number;
+  doadorNome: string;
 }
+export type ItemDoacaoPayload = Pick<ItemDoacao, "nome" | "descricao" | "quantidade" | "categoriaItem" | "estadoConservacao" | "doadorId">;
 export interface Solicitacao {
   id: number;
   beneficiarioId: number;
@@ -92,6 +96,13 @@ export const beneficiaryTypesApi = {
   create: (body: { nome: string; descricao: string }) => request<BeneficiaryType>("/tipos-beneficiarios", { method: "POST", body: JSON.stringify(body) }),
   update: (id: number, body: { nome: string; descricao: string }) => request<BeneficiaryType>(`/tipos-beneficiarios/${id}`, { method: "PUT", body: JSON.stringify(body) }),
   deactivate: (id: number) => request<void>(`/tipos-beneficiarios/${id}`, { method: "DELETE" }),
+};
+export const itemDonationsApi = {
+  list: () => request<ItemDoacao[]>("/itens-doacao"),
+  get: (id: number) => request<ItemDoacao>(`/itens-doacao/${id}`),
+  create: (body: ItemDoacaoPayload) => request<ItemDoacao>("/itens-doacao", { method: "POST", body: JSON.stringify(body) }),
+  update: (id: number, body: ItemDoacaoPayload) => request<ItemDoacao>(`/itens-doacao/${id}`, { method: "PUT", body: JSON.stringify(body) }),
+  deactivate: (id: number) => request<void>(`/itens-doacao/${id}`, { method: "DELETE" }),
 };
 
 export function userFromToken(token: string): Pick<User, "email" | "perfil"> | null {
