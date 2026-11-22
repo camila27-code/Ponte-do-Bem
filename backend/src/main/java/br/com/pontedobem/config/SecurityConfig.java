@@ -2,6 +2,7 @@
 package br.com.pontedobem.config;
 
 import br.com.pontedobem.security.CustomAuthenticationEntryPoint;
+import br.com.pontedobem.security.CustomAccessDeniedHandler;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,11 +23,14 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtGra
 public class SecurityConfig {
 
     private final CustomAuthenticationEntryPoint authenticationEntryPoint;
+    private final CustomAccessDeniedHandler accessDeniedHandler;
 
     public SecurityConfig(
-            CustomAuthenticationEntryPoint authenticationEntryPoint
+            CustomAuthenticationEntryPoint authenticationEntryPoint,
+            CustomAccessDeniedHandler accessDeniedHandler
     ) {
         this.authenticationEntryPoint = authenticationEntryPoint;
+        this.accessDeniedHandler = accessDeniedHandler;
     }
 
     @Bean
@@ -58,6 +62,8 @@ public class SecurityConfig {
                         .hasAnyRole("ADMIN", "BENEFICIARIO")
                         .requestMatchers("/api/doador/**")
                         .hasAnyRole("ADMIN", "DOADOR")
+                        .requestMatchers("/api/itens-doacao/**")
+                        .hasAnyRole("ADMIN", "DOADOR")
                         .anyRequest().authenticated())
 
                 .csrf(csrf -> csrf.disable())
@@ -70,7 +76,8 @@ public class SecurityConfig {
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
                 .exceptionHandling(exception -> exception
-                        .authenticationEntryPoint(authenticationEntryPoint))
+                        .authenticationEntryPoint(authenticationEntryPoint)
+                        .accessDeniedHandler(accessDeniedHandler))
 
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .authenticationEntryPoint(authenticationEntryPoint)
