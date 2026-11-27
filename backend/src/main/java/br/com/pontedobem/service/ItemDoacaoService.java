@@ -5,8 +5,11 @@ import br.com.pontedobem.entity.Doador;
 import br.com.pontedobem.entity.ItemDoacao;
 import br.com.pontedobem.enums.StatusItemDoacao;
 import br.com.pontedobem.exception.RecursoNaoEncontradoException;
+import br.com.pontedobem.exception.RegraNegocioException;
 import br.com.pontedobem.repository.DoadorRepository;
 import br.com.pontedobem.repository.ItemDoacaoRepository;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,6 +39,14 @@ public class ItemDoacaoService {
         );
     }
 
+    public List<ItemDoacao> listarParaGerenciamento(Authentication authentication) {
+        if (isAdmin(authentication)) {
+            return itemDoacaoRepository.findByAtivoTrue();
+        }
+        Doador doador = buscarDoadorAutenticado(authentication);
+        return itemDoacaoRepository.findByDoadorIdAndAtivoTrue(doador.getId());
+    }
+
     public List<ItemDoacao> listarPorDoador(Long doadorId) {
         buscarDoadorAtivo(doadorId);
         return itemDoacaoRepository.findByDoadorIdAndAtivoTrue(doadorId);
@@ -56,9 +67,23 @@ public class ItemDoacaoService {
         return itemDoacao;
     }
 
+    public ItemDoacao buscarPorId(Long id, Authentication authentication) {
+        ItemDoacao item = buscarPorId(id);
+        if (isAdmin(authentication)) return item;
+        if (isBeneficiario(authentication)) {
+            if (item.getStatus() != StatusItemDoacao.DISPONIVEL) {
+                throw new RecursoNaoEncontradoException("Item de doação não encontrado. ID: " + id);
+            }
+            return item;
+        }
+        Doador doador = buscarDoadorAutenticado(authentication);
+        validarProprietario(item, doador);
+        return item;
+    }
+
     @Transactional
-    public ItemDoacao cadastrarItemDoacao(ItemDoacaoCadastroDTO dto) {
-        Doador doador = buscarDoadorAtivo(dto.getDoadorId());
+    public ItemDoacao cadastrarItemDoacao(ItemDoacaoCadastroDTO dto, Authentication authentication) {
+        Doador doador = resolverDoador(dto.getDoadorId(), authentication);
 
         ItemDoacao itemDoacao = new ItemDoacao(
                 dto.getNome(),
@@ -75,10 +100,20 @@ public class ItemDoacaoService {
     @Transactional
     public ItemDoacao atualizarItemDoacao(
             Long id,
-            ItemDoacaoCadastroDTO dto
+            ItemDoacaoCadastroDTO dto,
+            Authentication authentication
     ) {
         ItemDoacao itemDoacao = buscarPorId(id);
-        Doador doador = buscarDoadorAtivo(dto.getDoadorId());
+        Doador doador;
+        if (isAdmin(authentication)) {
+            doador = buscarDoadorAtivo(dto.getDoadorId());
+        } else {
+            doador = buscarDoadorAutenticado(authentication);
+            validarProprietario(itemDoacao, doador);
+            if (dto.getDoadorId() != null && !dto.getDoadorId().equals(doador.getId())) {
+                throw new AccessDeniedException("O doador não pode transferir itens para outra conta.");
+            }
+        }
 
         itemDoacao.setNome(dto.getNome());
         itemDoacao.setCategoriaItem(dto.getCategoriaItem());
@@ -91,14 +126,20 @@ public class ItemDoacaoService {
     }
 
     @Transactional
-    public void desativarItemDoacao(Long id) {
+    public void desativarItemDoacao(Long id, Authentication authentication) {
         ItemDoacao itemDoacao = buscarPorId(id);
+        if (!isAdmin(authentication)) {
+            validarProprietario(itemDoacao, buscarDoadorAutenticado(authentication));
+        }
         itemDoacao.setAtivo(false);
         itemDoacao.setStatus(StatusItemDoacao.INATIVO);
         itemDoacaoRepository.save(itemDoacao);
     }
 
     private Doador buscarDoadorAtivo(Long id) {
+        if (id == null) {
+            throw new RegraNegocioException("O ADMIN deve selecionar um doador.");
+        }
         Doador doador = doadorRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException(
                         "Doador não encontrado. ID: " + id
@@ -111,5 +152,35 @@ public class ItemDoacaoService {
         }
 
         return doador;
+    }
+
+    private Doador resolverDoador(Long doadorId, Authentication authentication) {
+        return isAdmin(authentication)
+                ? buscarDoadorAtivo(doadorId)
+                : buscarDoadorAutenticado(authentication);
+    }
+
+    private Doador buscarDoadorAutenticado(Authentication authentication) {
+        return doadorRepository.findByUsuarioEmail(authentication.getName())
+                .filter(Doador::isAtivo)
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        "Não há um doador ativo vinculado à conta autenticada."
+                ));
+    }
+
+    private void validarProprietario(ItemDoacao item, Doador doador) {
+        if (!item.getDoador().getId().equals(doador.getId())) {
+            throw new AccessDeniedException("Este item pertence a outro doador.");
+        }
+    }
+
+    private boolean isAdmin(Authentication authentication) {
+        return authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"));
+    }
+
+    private boolean isBeneficiario(Authentication authentication) {
+        return authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_BENEFICIARIO"));
     }
 }
