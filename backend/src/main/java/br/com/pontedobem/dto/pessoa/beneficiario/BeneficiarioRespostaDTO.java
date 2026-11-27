@@ -21,8 +21,8 @@ public class BeneficiarioRespostaDTO {
         this.telefone = beneficiario.getTelefone();
         this.email = beneficiario.getEmail();
         this.endereco = beneficiario.getEndereco();
-        this.tipoBeneficiarioId = tipoBeneficiario.getId();
-        this.tipoBeneficiarioNome = tipoBeneficiario.getNome();
+        this.tipoBeneficiarioId = tipoBeneficiario == null ? null : tipoBeneficiario.getId();
+        this.tipoBeneficiarioNome = tipoBeneficiario == null ? null : tipoBeneficiario.getNome();
         this.ativo = beneficiario.isAtivo();
     }
 
