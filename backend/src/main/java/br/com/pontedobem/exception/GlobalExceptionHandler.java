@@ -79,6 +79,28 @@ public class GlobalExceptionHandler {
                 .body(resposta);
     }
 
+    @ExceptionHandler(RegraNegocioException.class)
+    public ResponseEntity<Map<String, String>> handleRegraNegocio(
+            RegraNegocioException exception
+    ) {
+        Map<String, String> resposta = Map.of(
+                "status", "400",
+                "mensagem", exception.getMessage()
+        );
+        return ResponseEntity.badRequest().body(resposta);
+    }
+
+    @ExceptionHandler(SolicitacaoJaDecididaException.class)
+    public ResponseEntity<Map<String, String>> handleSolicitacaoJaDecidida(
+            SolicitacaoJaDecididaException exception
+    ) {
+        Map<String, String> resposta = Map.of(
+                "status", "409",
+                "mensagem", exception.getMessage()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(resposta);
+    }
+
     @ExceptionHandler(NomeJaCadastradoException.class)
     public ResponseEntity<Map<String, String>> handleNomeJaCadastrado(
             NomeJaCadastradoException exception
