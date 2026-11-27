@@ -10,6 +10,7 @@ public class UsuarioRespostaDTO {
     private String email;
     private PerfilUsuario perfil;
     private boolean ativo;
+    private boolean deveAlterarSenha;
 
     public UsuarioRespostaDTO(Usuario usuario){
         this.id = usuario.getId();
@@ -17,6 +18,7 @@ public class UsuarioRespostaDTO {
         this.email = usuario.getEmail();
         this.perfil = usuario.getPerfil();
         this.ativo = usuario.isAtivo();
+        this.deveAlterarSenha = usuario.isDeveAlterarSenha();
     }
 
     public Long getId(){
@@ -37,6 +39,10 @@ public class UsuarioRespostaDTO {
 
     public boolean isAtivo(){
         return this.ativo;
+    }
+
+    public boolean isDeveAlterarSenha() {
+        return this.deveAlterarSenha;
     }
 
 }
