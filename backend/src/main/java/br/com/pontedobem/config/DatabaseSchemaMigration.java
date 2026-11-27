@@ -72,6 +72,64 @@ public class DatabaseSchemaMigration {
         }
     }
 
+    @EventListener(ApplicationReadyEvent.class)
+    public void prepararCadastrosMinimosESenhaProvisoria() throws SQLException {
+        try (Connection connection = dataSource.getConnection()) {
+            DatabaseMetaData metaData = connection.getMetaData();
+            if (!metaData.getDatabaseProductName().toLowerCase().contains("mysql")) {
+                return;
+            }
+
+            if (tabelaExiste(metaData, connection.getCatalog(), "uso_usuario")
+                    && !colunaExiste(
+                            metaData,
+                            connection.getCatalog(),
+                            "uso_usuario",
+                            "uso_deve_alterar_senha"
+                    )) {
+                jdbcTemplate.execute(
+                        "ALTER TABLE uso_usuario "
+                                + "ADD COLUMN uso_deve_alterar_senha "
+                                + "bit(1) NOT NULL DEFAULT b'0'"
+                );
+            }
+
+            if (tabelaExiste(metaData, connection.getCatalog(), "bno_beneficiario")
+                    && colunaObrigatoria(
+                            metaData,
+                            connection.getCatalog(),
+                            "bno_beneficiario",
+                            "tbo_id"
+                    )) {
+                jdbcTemplate.execute(
+                        "ALTER TABLE bno_beneficiario "
+                                + "MODIFY COLUMN tbo_id BIGINT NULL"
+                );
+            }
+        }
+    }
+
+    private boolean tabelaExiste(
+            DatabaseMetaData metaData,
+            String catalog,
+            String tabela
+    ) throws SQLException {
+        try (ResultSet tables = metaData.getTables(catalog, null, tabela, new String[]{"TABLE"})) {
+            return tables.next();
+        }
+    }
+
+    private boolean colunaObrigatoria(
+            DatabaseMetaData metaData,
+            String catalog,
+            String tabela,
+            String coluna
+    ) throws SQLException {
+        try (ResultSet columns = metaData.getColumns(catalog, null, tabela, coluna)) {
+            return columns.next() && "NO".equalsIgnoreCase(columns.getString("IS_NULLABLE"));
+        }
+    }
+
     private boolean colunaExiste(
             DatabaseMetaData metaData,
             String catalog,
