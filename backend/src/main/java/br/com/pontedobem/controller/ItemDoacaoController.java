@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.Authentication;
 
 import java.util.List;
 
@@ -36,9 +37,10 @@ public class ItemDoacaoController {
 
     @PostMapping
     public ResponseEntity<ItemDoacaoRespostaDTO> cadastrarItemDoacao(
-            @Valid @RequestBody ItemDoacaoCadastroDTO dto
+            @Valid @RequestBody ItemDoacaoCadastroDTO dto,
+            Authentication authentication
     ) {
-        ItemDoacao itemDoacao = itemDoacaoService.cadastrarItemDoacao(dto);
+        ItemDoacao itemDoacao = itemDoacaoService.cadastrarItemDoacao(dto, authentication);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(new ItemDoacaoRespostaDTO(itemDoacao));
@@ -55,30 +57,41 @@ public class ItemDoacaoController {
         return ResponseEntity.ok(resposta);
     }
 
+    @GetMapping("/gerenciamento")
+    public ResponseEntity<List<ItemDoacaoRespostaDTO>> listarParaGerenciamento(
+            Authentication authentication
+    ) {
+        return ResponseEntity.ok(itemDoacaoService.listarParaGerenciamento(authentication)
+                .stream().map(ItemDoacaoRespostaDTO::new).toList());
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<ItemDoacaoRespostaDTO> buscarPorId(
-            @PathVariable Long id
+            @PathVariable Long id,
+            Authentication authentication
     ) {
-        ItemDoacao itemDoacao = itemDoacaoService.buscarPorId(id);
+        ItemDoacao itemDoacao = itemDoacaoService.buscarPorId(id, authentication);
         return ResponseEntity.ok(new ItemDoacaoRespostaDTO(itemDoacao));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<ItemDoacaoRespostaDTO> atualizarItemDoacao(
             @PathVariable Long id,
-            @Valid @RequestBody ItemDoacaoCadastroDTO dto
+            @Valid @RequestBody ItemDoacaoCadastroDTO dto,
+            Authentication authentication
     ) {
         ItemDoacao itemDoacao =
-                itemDoacaoService.atualizarItemDoacao(id, dto);
+                itemDoacaoService.atualizarItemDoacao(id, dto, authentication);
 
         return ResponseEntity.ok(new ItemDoacaoRespostaDTO(itemDoacao));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> desativarItemDoacao(
-            @PathVariable Long id
+            @PathVariable Long id,
+            Authentication authentication
     ) {
-        itemDoacaoService.desativarItemDoacao(id);
+        itemDoacaoService.desativarItemDoacao(id, authentication);
         return ResponseEntity.noContent().build();
     }
 }
