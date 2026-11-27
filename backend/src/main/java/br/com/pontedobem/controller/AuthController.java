@@ -12,7 +12,10 @@ import jakarta.validation.Valid;
 
 import br.com.pontedobem.dto.usuario.UsuarioLoginDTO;
 import br.com.pontedobem.dto.usuario.UsuarioLoginRespostaDTO;
+import br.com.pontedobem.dto.usuario.AlterarSenhaDTO;
 import br.com.pontedobem.service.AuthService;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -42,5 +45,18 @@ public class AuthController {
                 );
 
         return ResponseEntity.ok(resposta);
+    }
+
+    @PostMapping("/alterar-senha")
+    public ResponseEntity<UsuarioLoginRespostaDTO> alterarSenha(
+            @Valid @RequestBody AlterarSenhaDTO dto,
+            Authentication authentication
+    ) {
+        String token = authService.alterarSenhaProvisoria(
+                authentication.getName(),
+                dto
+        );
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(new UsuarioLoginRespostaDTO(token, expirationSeconds));
     }
 }
