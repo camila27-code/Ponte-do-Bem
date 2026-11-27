@@ -10,12 +10,17 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.authorization.AuthorizationDecision;
+import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
+import java.util.function.Supplier;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 
@@ -39,6 +44,8 @@ public class SecurityConfig {
 
         http
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.POST, "/api/auth/alterar-senha")
+                        .hasAuthority("FORCE_PASSWORD_CHANGE")
                         .requestMatchers(
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
@@ -48,23 +55,44 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/usuarios",
+                                "/api/usuarios/doadores",
                                 "/api/auth/login")
-                        .permitAll()
+                        .access(this::autorizarRotaPublica)
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/tipos-beneficiarios/**")
-                        .authenticated()
+                        .hasAnyRole("ADMIN", "BENEFICIARIO", "DOADOR")
                         .requestMatchers(HttpMethod.POST, "/api/tipos-beneficiarios")
                         .hasAnyRole("ADMIN", "BENEFICIARIO")
                         .requestMatchers("/api/tipos-beneficiarios/**")
                         .hasRole("ADMIN")
-                        .requestMatchers("/api/beneficiarios/**")
+                        .requestMatchers(HttpMethod.POST, "/api/beneficiarios")
+                        .hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/beneficiarios/**")
+                        .hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/beneficiarios/**")
+                        .hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/beneficiarios/**")
                         .hasAnyRole("ADMIN", "BENEFICIARIO")
-                        .requestMatchers("/api/doador/**")
+                        .requestMatchers(HttpMethod.POST, "/api/doador")
+                        .hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/doador/**")
+                        .hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/doador/**")
+                        .hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/doador/**")
                         .hasAnyRole("ADMIN", "DOADOR")
+                        .requestMatchers(HttpMethod.GET, "/api/itens-doacao/gerenciamento")
+                        .hasAnyRole("ADMIN", "DOADOR")
+                        .requestMatchers(HttpMethod.GET, "/api/itens-doacao/**")
+                        .hasAnyRole("ADMIN", "DOADOR", "BENEFICIARIO")
+                        .requestMatchers(HttpMethod.POST, "/api/solicitacoes/*/aprovar", "/api/solicitacoes/*/recusar")
+                        .hasRole("ADMIN")
                         .requestMatchers("/api/itens-doacao/**")
                         .hasAnyRole("ADMIN", "DOADOR")
-                        .anyRequest().authenticated())
+                        .requestMatchers("/api/solicitacoes/**")
+                        .hasAnyRole("ADMIN", "BENEFICIARIO")
+                        .anyRequest().access(this::autorizarRotaAutenticada))
 
                 .csrf(csrf -> csrf.disable())
 
@@ -85,6 +113,30 @@ public class SecurityConfig {
                                 .jwtAuthenticationConverter(jwtAuthenticationConverter())));
 
         return http.build();
+    }
+
+    private AuthorizationDecision autorizarRotaPublica(
+            Supplier<? extends Authentication> authentication,
+            RequestAuthorizationContext context
+    ) {
+        return new AuthorizationDecision(!precisaAlterarSenha(authentication.get()));
+    }
+
+    private AuthorizationDecision autorizarRotaAutenticada(
+            Supplier<? extends Authentication> authentication,
+            RequestAuthorizationContext context
+    ) {
+        Authentication atual = authentication.get();
+        return new AuthorizationDecision(
+                atual.isAuthenticated()
+                        && !(atual instanceof AnonymousAuthenticationToken)
+                        && !precisaAlterarSenha(atual)
+        );
+    }
+
+    private boolean precisaAlterarSenha(Authentication authentication) {
+        return authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("FORCE_PASSWORD_CHANGE"));
     }
 
     @Bean
