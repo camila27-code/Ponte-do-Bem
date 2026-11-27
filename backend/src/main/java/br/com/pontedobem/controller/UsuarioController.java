@@ -12,6 +12,7 @@ import jakarta.validation.Valid;
 import br.com.pontedobem.dto.usuario.UsuarioCadastroDTO;
 import br.com.pontedobem.dto.usuario.UsuarioRespostaDTO;
 import br.com.pontedobem.entity.Usuario;
+import br.com.pontedobem.enums.PerfilUsuario;
 import br.com.pontedobem.service.UsuarioService;
 
 @RestController
@@ -39,6 +40,16 @@ public class UsuarioController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(resposta);
+    }
+
+    @PostMapping("/doadores")
+    public ResponseEntity<UsuarioRespostaDTO> cadastrarUsuarioDoador(
+            @Valid @RequestBody UsuarioCadastroDTO dto
+    ) {
+        Usuario usuario = usuarioService.cadastrarUsuario(dto, PerfilUsuario.DOADOR);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(new UsuarioRespostaDTO(usuario));
     }
 
 }
