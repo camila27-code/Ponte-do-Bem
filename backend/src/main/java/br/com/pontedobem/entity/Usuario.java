@@ -36,6 +36,9 @@ public class Usuario {
     @Column(name = "uso_ativo", nullable = false)
     private boolean ativo = true;
 
+    @Column(name = "uso_deve_alterar_senha", nullable = false)
+    private boolean deveAlterarSenha = false;
+
     public Usuario(){}
 
     public Usuario(String nome, String email, String password){
@@ -68,6 +71,10 @@ public class Usuario {
         return this.ativo;
     }
 
+    public boolean isDeveAlterarSenha() {
+        return this.deveAlterarSenha;
+    }
+
     public void setNome(String nome){
         this.nome = nome;
     }
@@ -86,5 +93,9 @@ public class Usuario {
 
     public void setAtivo(boolean ativo){
         this.ativo = ativo;
+    }
+
+    public void setDeveAlterarSenha(boolean deveAlterarSenha) {
+        this.deveAlterarSenha = deveAlterarSenha;
     }
 }
