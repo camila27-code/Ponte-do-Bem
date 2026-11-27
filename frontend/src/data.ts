@@ -7,6 +7,6 @@ export const navigation: NavigationItem[] = [
   { label: "Tipos de beneficiário", icon: Tags, available: true },
   { label: "Doadores", icon: HeartHandshake, available: true },
   { label: "Itens", icon: Package, available: true },
-  { label: "Solicitações", icon: ClipboardList, available: false },
+  { label: "Solicitações", icon: ClipboardList, available: true },
   { label: "Doações efetivadas", icon: HandHeart, available: false },
 ];
