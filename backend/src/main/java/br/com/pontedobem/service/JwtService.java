@@ -4,6 +4,7 @@ package br.com.pontedobem.service;
 import java.time.Instant;
 import java.util.List;
 
+import br.com.pontedobem.security.UsuarioDetails;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -37,13 +38,23 @@ public class JwtService {
                 .map(GrantedAuthority::getAuthority)
                 .toList();
 
-        JwtClaimsSet claims = JwtClaimsSet.builder()
+        JwtClaimsSet.Builder claimsBuilder = JwtClaimsSet.builder()
                 .issuer("ponte-do-bem")
                 .subject(authentication.getName())
                 .issuedAt(agora)
                 .expiresAt(agora.plusSeconds(expirationSeconds))
-                .claim("authorities", authorities)
-                .build();
+                .claim("authorities", authorities);
+
+        if (authentication.getPrincipal() instanceof UsuarioDetails usuarioDetails) {
+            claimsBuilder
+                    .claim("perfil", usuarioDetails.getUsuario().getPerfil().name())
+                    .claim(
+                            "deveAlterarSenha",
+                            usuarioDetails.getUsuario().isDeveAlterarSenha()
+                    );
+        }
+
+        JwtClaimsSet claims = claimsBuilder.build();
 
         JwsHeader header = JwsHeader
                 .with(MacAlgorithm.HS256)
