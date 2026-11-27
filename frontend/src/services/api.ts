@@ -37,9 +37,9 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
 }
 
 export interface LoginResponse { accessToken: string; tokenType: string; expiresIn: number }
-export interface User { id: number; nome: string; email: string; perfil: "ADMIN" | "DOADOR" | "BENEFICIARIO"; ativo: boolean }
-export interface Beneficiary { id: number; nome: string; telefone: string; email: string; endereco: string; tipoBeneficiarioId: number; tipoBeneficiarioNome: string; ativo: boolean }
-export interface Donor { id: number; nome: string; telefone: string; email: string; endereco: string; ativo: boolean }
+export interface User { id: number; nome: string; email: string; perfil: "ADMIN" | "DOADOR" | "BENEFICIARIO"; ativo: boolean; deveAlterarSenha: boolean }
+export interface Beneficiary { id: number; nome: string; telefone: string | null; email: string; endereco: string | null; tipoBeneficiarioId: number | null; tipoBeneficiarioNome: string | null; ativo: boolean }
+export interface Donor { id: number; nome: string; telefone: string | null; email: string; endereco: string | null; ativo: boolean }
 export interface BeneficiaryType { id: number; nome: string; descricao: string; ativo: boolean }
 export type BeneficiaryPayload = Pick<Beneficiary, "nome" | "telefone" | "email" | "endereco" | "tipoBeneficiarioId">;
 export type DonorPayload = Pick<Donor, "nome" | "telefone" | "email" | "endereco">;
@@ -57,15 +57,19 @@ export interface ItemDoacao {
   doadorId: number;
   doadorNome: string;
 }
-export type ItemDoacaoPayload = Pick<ItemDoacao, "nome" | "descricao" | "quantidade" | "categoriaItem" | "estadoConservacao" | "doadorId">;
+export type ItemDoacaoPayload = Pick<ItemDoacao, "nome" | "descricao" | "quantidade" | "categoriaItem" | "estadoConservacao"> & { doadorId?: number };
 export interface Solicitacao {
   id: number;
   beneficiarioId: number;
+  beneficiarioNome: string;
   itemId: number;
+  itemNome: string;
   quantidadeSolicitada: number;
   justificativa: string;
-  status: string;
+  status: "PENDENTE" | "APROVADA" | "RECUSADA" | "CANCELADA" | "PARCIALMENTE_ATENDIDA" | "ATENDIDA";
+  motivoRecusa: string | null;
 }
+export type SolicitacaoPayload = Pick<Solicitacao, "itemId" | "quantidadeSolicitada" | "justificativa"> & { beneficiarioId?: number };
 export interface DoacaoEfetivada {
   id: number;
   itemId: number;
@@ -77,40 +81,51 @@ export interface DoacaoEfetivada {
 
 export const authApi = {
   login: (email: string, senha: string) => request<LoginResponse>("/auth/login", { method: "POST", body: JSON.stringify({ email, senha }) }),
-  register: (nome: string, email: string, senha: string) => request<User>("/usuarios", { method: "POST", body: JSON.stringify({ nome, email, senha }) }),
+  register: (nome: string, email: string, senha: string, perfil: "BENEFICIARIO" | "DOADOR") => request<User>(perfil === "DOADOR" ? "/usuarios/doadores" : "/usuarios", { method: "POST", body: JSON.stringify({ nome, email, senha }) }),
+  alterarSenha: (novaSenha: string) => request<LoginResponse>("/auth/alterar-senha", { method: "POST", body: JSON.stringify({ novaSenha }) }),
 };
 export const beneficiariesApi = {
   list: () => request<Beneficiary[]>("/beneficiarios"),
+  get: (id: number) => request<Beneficiary>(`/beneficiarios/${id}`),
   create: (body: BeneficiaryPayload) => request<Beneficiary>("/beneficiarios", { method: "POST", body: JSON.stringify(body) }),
   update: (id: number, body: BeneficiaryPayload) => request<Beneficiary>(`/beneficiarios/${id}`, { method: "PUT", body: JSON.stringify(body) }),
   deactivate: (id: number) => request<void>(`/beneficiarios/${id}`, { method: "DELETE" }),
 };
 export const donorsApi = {
   list: () => request<Donor[]>("/doador"),
+  get: (id: number) => request<Donor>(`/doador/${id}`),
   create: (body: DonorPayload) => request<Donor>("/doador", { method: "POST", body: JSON.stringify(body) }),
   update: (id: number, body: DonorPayload) => request<Donor>(`/doador/${id}`, { method: "PUT", body: JSON.stringify(body) }),
   deactivate: (id: number) => request<void>(`/doador/${id}`, { method: "DELETE" }),
 };
 export const beneficiaryTypesApi = {
   list: () => request<BeneficiaryType[]>("/tipos-beneficiarios"),
+  get: (id: number) => request<BeneficiaryType>(`/tipos-beneficiarios/${id}`),
   create: (body: { nome: string; descricao: string }) => request<BeneficiaryType>("/tipos-beneficiarios", { method: "POST", body: JSON.stringify(body) }),
   update: (id: number, body: { nome: string; descricao: string }) => request<BeneficiaryType>(`/tipos-beneficiarios/${id}`, { method: "PUT", body: JSON.stringify(body) }),
   deactivate: (id: number) => request<void>(`/tipos-beneficiarios/${id}`, { method: "DELETE" }),
 };
 export const itemDonationsApi = {
   list: () => request<ItemDoacao[]>("/itens-doacao"),
+  manage: () => request<ItemDoacao[]>("/itens-doacao/gerenciamento"),
   get: (id: number) => request<ItemDoacao>(`/itens-doacao/${id}`),
   create: (body: ItemDoacaoPayload) => request<ItemDoacao>("/itens-doacao", { method: "POST", body: JSON.stringify(body) }),
   update: (id: number, body: ItemDoacaoPayload) => request<ItemDoacao>(`/itens-doacao/${id}`, { method: "PUT", body: JSON.stringify(body) }),
   deactivate: (id: number) => request<void>(`/itens-doacao/${id}`, { method: "DELETE" }),
 };
+export const solicitationsApi = {
+  list: () => request<Solicitacao[]>("/solicitacoes"),
+  create: (body: SolicitacaoPayload) => request<Solicitacao>("/solicitacoes", { method: "POST", body: JSON.stringify(body) }),
+  approve: (id: number) => request<Solicitacao>(`/solicitacoes/${id}/aprovar`, { method: "POST" }),
+  reject: (id: number, motivoRecusa?: string) => request<Solicitacao>(`/solicitacoes/${id}/recusar`, { method: "POST", body: JSON.stringify({ motivoRecusa }) }),
+};
 
-export function userFromToken(token: string): Pick<User, "email" | "perfil"> | null {
+export function userFromToken(token: string): Pick<User, "email" | "perfil" | "deveAlterarSenha"> | null {
   try {
     const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-    const claims = JSON.parse(atob(payload)) as { sub?: string; exp?: number; authorities?: string[] };
+    const claims = JSON.parse(atob(payload)) as { sub?: string; exp?: number; perfil?: User["perfil"]; deveAlterarSenha?: boolean; authorities?: string[] };
     if (claims.exp && claims.exp * 1000 <= Date.now()) return null;
-    const role = claims.authorities?.find((value) => value.startsWith("ROLE_"))?.slice(5) as User["perfil"] | undefined;
-    return claims.sub && role ? { email: claims.sub, perfil: role } : null;
+    const role = claims.perfil ?? claims.authorities?.find((value) => value.startsWith("ROLE_"))?.slice(5) as User["perfil"] | undefined;
+    return claims.sub && role ? { email: claims.sub, perfil: role, deveAlterarSenha: claims.deveAlterarSenha ?? false } : null;
   } catch { return null; }
 }
