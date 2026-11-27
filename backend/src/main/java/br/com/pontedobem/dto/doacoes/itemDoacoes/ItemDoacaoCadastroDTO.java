@@ -27,7 +27,6 @@ public class ItemDoacaoCadastroDTO {
     @NotNull(message = "Selecionar o estado de conservação é obrigatorio")
     private EstadoConservacao estadoConservacao;
 
-    @NotNull(message = "Doador é obrigatório")
     @Positive(message = "Informe um ID de doador válido")
     private Long doadorId;
 
