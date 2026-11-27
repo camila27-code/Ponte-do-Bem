@@ -10,8 +10,8 @@ import jakarta.persistence.FetchType;
 @Table(name = "bno_beneficiario")
 public class Beneficiario extends Pessoa {
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "tbo_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = "tbo_id", nullable = true)
     private TipoBeneficiario tipoBeneficiario;
 
     protected Beneficiario(){
