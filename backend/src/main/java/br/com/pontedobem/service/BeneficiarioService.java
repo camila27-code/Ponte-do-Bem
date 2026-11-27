@@ -4,11 +4,14 @@ import br.com.pontedobem.dto.pessoa.beneficiario.BeneficiarioCadastroDTO;
 import br.com.pontedobem.dto.pessoa.beneficiario.BeneficiarioRespostaDTO;
 import br.com.pontedobem.entity.Beneficiario;
 import br.com.pontedobem.entity.TipoBeneficiario;
+import br.com.pontedobem.enums.PerfilUsuario;
 import br.com.pontedobem.exception.EmailJaCadastradoException;
 import br.com.pontedobem.exception.RecursoNaoEncontradoException;
 import br.com.pontedobem.repository.BeneficiarioRepository;
 import br.com.pontedobem.repository.PessoaRepository;
 import br.com.pontedobem.repository.TipoBeneficiarioRepository;
+import br.com.pontedobem.repository.UsuarioRepository;
+import br.com.pontedobem.entity.Usuario;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,15 +23,21 @@ public class BeneficiarioService {
     private final BeneficiarioRepository beneficiarioRepository;
     private final PessoaRepository pessoaRepository;
     private final TipoBeneficiarioRepository tipoBeneficiarioRepository;
+    private final UsuarioService usuarioService;
+    private final UsuarioRepository usuarioRepository;
 
     public BeneficiarioService(
             BeneficiarioRepository beneficiarioRepository,
             PessoaRepository pessoaRepository,
-            TipoBeneficiarioRepository tipoBeneficiarioRepository
+            TipoBeneficiarioRepository tipoBeneficiarioRepository,
+            UsuarioService usuarioService,
+            UsuarioRepository usuarioRepository
     ){
         this.beneficiarioRepository = beneficiarioRepository;
         this.pessoaRepository = pessoaRepository;
         this.tipoBeneficiarioRepository = tipoBeneficiarioRepository;
+        this.usuarioService = usuarioService;
+        this.usuarioRepository = usuarioRepository;
     }
 
     public List<Beneficiario> listarTodos(){
@@ -67,6 +76,7 @@ public class BeneficiarioService {
         return tipoBeneficiario;
     }
 
+    @Transactional
     public Beneficiario cadastrarBeneficiario(BeneficiarioCadastroDTO dto){
 
         if(this.pessoaRepository.existsByEmail(dto.getEmail())){
@@ -96,6 +106,11 @@ public class BeneficiarioService {
                 tipoBeneficiario
         );
 
+        usuarioService.criarUsuarioProvisorioParaPessoa(
+                beneficiario,
+                PerfilUsuario.BENEFICIARIO
+        );
+
         return this.beneficiarioRepository.save(beneficiario);
     }
 
@@ -113,6 +128,16 @@ public class BeneficiarioService {
             );
         }
 
+        Usuario usuarioVinculado = beneficiario.getUsuario();
+        Usuario usuarioComEmail = usuarioRepository.findByEmail(dto.getEmail()).orElse(null);
+        if (usuarioComEmail != null
+                && (usuarioVinculado == null
+                || !usuarioComEmail.getId().equals(usuarioVinculado.getId()))) {
+            throw new EmailJaCadastradoException(
+                    "Não foi possível concluir o cadastro com os dados informados."
+            );
+        }
+
         TipoBeneficiario tipoBeneficiario =
                 buscarTipoBeneficiario(dto.getTipoBeneficiarioId());
 
@@ -122,16 +147,29 @@ public class BeneficiarioService {
         beneficiario.setEndereco(dto.getEndereco());
         beneficiario.setTipoBeneficiario(tipoBeneficiario);
 
+        if (usuarioVinculado != null) {
+            usuarioVinculado.setNome(dto.getNome());
+            usuarioVinculado.setEmail(dto.getEmail());
+            usuarioRepository.save(usuarioVinculado);
+        }
+
         Beneficiario beneficiarioSalvo =
                 beneficiarioRepository.save(beneficiario);
 
         return new BeneficiarioRespostaDTO(beneficiarioSalvo);
     }
 
+    @Transactional
     public void desativarBeneficiario(Long id){
         Beneficiario beneficiario = buscarPorId(id);
 
         beneficiario.setAtivo(false);
+
+        Usuario usuario = beneficiario.getUsuario();
+        if (usuario != null) {
+            usuario.setAtivo(false);
+            usuarioRepository.save(usuario);
+        }
 
         beneficiarioRepository.save(beneficiario);
     }
