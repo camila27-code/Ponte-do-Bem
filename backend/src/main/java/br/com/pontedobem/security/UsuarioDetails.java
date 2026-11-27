@@ -20,6 +20,10 @@ public class UsuarioDetails implements UserDetails{
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
 
+        if (usuario.isDeveAlterarSenha()) {
+            return List.of(new SimpleGrantedAuthority("FORCE_PASSWORD_CHANGE"));
+        }
+
         return List.of(
             new SimpleGrantedAuthority(
                 "ROLE_" + usuario.getPerfil().name()
@@ -35,6 +39,10 @@ public class UsuarioDetails implements UserDetails{
     @Override
     public String getUsername() {
         return usuario.getEmail();
+    }
+
+    public Usuario getUsuario() {
+        return usuario;
     }
 
     @Override
